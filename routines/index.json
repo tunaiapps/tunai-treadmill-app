@@ -4,14 +4,29 @@
       "id": "dec_2026",
       "label": "December 2026",
       "files": [
-        { "name": "Dec 23 – Easy Hills", "path": "routines/dec_2026/dec_23_easy_hills.json" }
+        { "name": "Dec 24 – Easy Run", "path": "routines/dec_2026/dec_24_easy_run.json" },
+        { "name": "Dec 26 – Long Run", "path": "routines/dec_2026/dec_26_long_run.json" },
+        { "name": "Dec 29 – Easy Run + Strides", "path": "routines/dec_2026/dec_29_easy_run_strides.json" },
+        { "name": "Dec 31 – Easy Run", "path": "routines/dec_2026/dec_31_easy_run.json" }
       ]
     },
     {
       "id": "jan_2027",
       "label": "January 2027",
       "files": [
-        { "name": "Jan 04 – Tempo Run", "path": "routines/jan_2027/jan_04_tempo_run.json" }
+        { "name": "Jan 02 – Long Run", "path": "routines/jan_2027/jan_02_long_run.json" },
+        { "name": "Jan 05 – Easy Run + Strides", "path": "routines/jan_2027/jan_05_easy_run_strides.json" },
+        { "name": "Jan 07 – Easy Run", "path": "routines/jan_2027/jan_07_easy_run.json" },
+        { "name": "Jan 09 – Long Run", "path": "routines/jan_2027/jan_09_long_run.json" },
+        { "name": "Jan 12 – Hill Repeats", "path": "routines/jan_2027/jan_12_hill_repeats.json" },
+        { "name": "Jan 14 – Easy Run", "path": "routines/jan_2027/jan_14_easy_run.json" },
+        { "name": "Jan 16 – Long Run", "path": "routines/jan_2027/jan_16_long_run.json" },
+        { "name": "Jan 19 – Hill Repeats", "path": "routines/jan_2027/jan_19_hill_repeats.json" },
+        { "name": "Jan 21 – Easy Run", "path": "routines/jan_2027/jan_21_easy_run.json" },
+        { "name": "Jan 23 – Long Run", "path": "routines/jan_2027/jan_23_long_run.json" },
+        { "name": "Jan 26 – Easy Run + Strides", "path": "routines/jan_2027/jan_26_easy_run_strides.json" },
+        { "name": "Jan 28 – Easy Run + Strides", "path": "routines/jan_2027/jan_28_easy_run_strides.json" },
+        { "name": "Jan 30 – 5K Time Trial", "path": "routines/jan_2027/jan_30_5k_time_trial.json" }
       ]
     },
     {

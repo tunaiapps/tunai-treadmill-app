@@ -1,0 +1,15 @@
+{
+  "app": "treadmill-blocks",
+  "version": 1,
+  "unit": "mph",
+  "routines": {
+    "Jan 09 – Long Run": {
+      "unit": "mph",
+      "blocks": [
+        { "s": 120, "v": 3.0, "i": 1.0, "r": 1 },
+        { "s": 5400, "v": 5.8, "i": 1.0, "r": 1 },
+        { "s": 120, "v": 3.0, "i": 1.0, "r": 1 }
+      ]
+    }
+  }
+}
