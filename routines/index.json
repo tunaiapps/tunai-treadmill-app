@@ -1,1 +1,25 @@
-[]
+{
+  "folders": [
+    {
+      "id": "dec_2026",
+      "label": "December 2026",
+      "files": [
+        { "name": "Dec 23 – Easy Hills", "path": "routines/dec_2026/dec_23_easy_hills.json" }
+      ]
+    },
+    {
+      "id": "jan_2027",
+      "label": "January 2027",
+      "files": [
+        { "name": "Jan 04 – Tempo Run", "path": "routines/jan_2027/jan_04_tempo_run.json" }
+      ]
+    },
+    {
+      "id": "feb_2027",
+      "label": "February 2027",
+      "files": [
+        { "name": "Feb 02 – Interval Pyramid", "path": "routines/feb_2027/feb_02_interval_pyramid.json" }
+      ]
+    }
+  ]
+}
