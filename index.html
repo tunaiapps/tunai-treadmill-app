@@ -370,6 +370,19 @@ select option { background: var(--card-solid); color: var(--fg); }
 .pc button.d { min-width: auto; padding: 8px 11px; }
 #cur { font-size: 12px; color: var(--mute); margin-top: 10px; }
 .empty { color: var(--mute); font-size: 13px; margin: 10px 0 0; }
+.program-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; width: 100%; margin-top: 10px; }
+.program-options button { min-height: 48px; }
+.library { margin-top: 12px; padding: 14px; border: 1px solid var(--line); border-radius: var(--radius-lg); background: var(--card-2); }
+.library-head { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+.library-head h2 { flex: 1; margin: 0; font-size: 17px; }
+.library-list { display: grid; gap: 8px; }
+.library-item { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; padding: 13px 14px; border-color: var(--line); background: var(--card-solid); }
+.library-item .library-icon { font-size: 20px; }
+.library-item .library-copy { display: grid; gap: 2px; min-width: 0; flex: 1; }
+.library-item .library-copy strong { font-size: 14px; overflow-wrap: anywhere; }
+.library-item .library-copy small { color: var(--mute); font-size: 12px; }
+.library-item .library-arrow { color: var(--mute); font-size: 18px; }
+@media (max-width: 420px) { .program-options { grid-template-columns: 1fr; } }
 
 #rows { display: grid; gap: 10px; }
 .blk { border: 1px solid var(--line); border-left: 5px solid var(--line-2); border-radius: var(--radius-lg); padding: 10px 10px 12px; background: var(--blkA); }
@@ -525,11 +538,23 @@ details.log-panel summary { cursor: pointer; color: var(--mute); font-size: 13px
 </div>
 
 <section class="panel" id="prog">
-  <div class="row" style="justify-content:space-between;margin-bottom:0">
-    <strong class="sec">My programs</strong>
-    <button type="button" class="p" id="imp" style="padding:8px 13px;font-size:13px">Import program file</button>
+  <div class="row" style="margin-bottom:0">
+    <strong class="sec" style="width:100%">Choose a routine</strong>
+    <div class="program-options">
+      <button type="button" class="p" id="imp">Upload file</button>
+      <button type="button" id="browse">Select pre-loaded routine</button>
+    </div>
     <input type="file" id="impf" accept=".json,application/json" multiple hidden>
   </div>
+  <div class="library" id="repoBrowser" hidden>
+    <div class="library-head">
+      <button type="button" id="repoBack" hidden aria-label="Back to folders">← Back</button>
+      <h2 id="repoTitle">Routine library</h2>
+      <button type="button" id="repoClose" aria-label="Close routine library">✕</button>
+    </div>
+    <div class="library-list" id="repoList"></div>
+  </div>
+  <strong class="sec" style="margin-top:16px">My saved programs</strong>
   <div id="plist"></div>
   <div id="cur"></div>
 </section>
@@ -816,29 +841,25 @@ $('dupGo').onclick = () => {
 $('dup').onclick = () => { blocks = blocks.concat(blocks.map(b => ({ ...b }))); render(); };
 $('unit').onchange = () => { try { localStorage.unit = unit(); } catch (e) {} syncUnitToggle(); render(); };
 
-let repoRoutines = {};
-const store = () => {
-  let local = {};
-  try { local = JSON.parse(localStorage.routines || '{}'); } catch (e) {}
-  return { ...repoRoutines, ...local };
-};
+const store = () => { try { return JSON.parse(localStorage.routines || '{}'); } catch (e) { return {}; } };
 let curName = '';
 const secs = bl => bl.reduce((a, b) => a + b.s * (b.r || 1), 0);
 const esc = n => n.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
-function loadRoutine(n) {
+function applyRoutine(n, routine) {
   if (running) return log('Stop the routine before loading another program.');
-  const r = store()[n]; if (!r) return;
-  blocks = flat(r.blocks); $('unit').value = r.unit; syncUnitToggle(); $('name').value = n; curName = n; render(); listSaved();
+  blocks = flat(routine.blocks); $('unit').value = routine.unit || 'mph'; syncUnitToggle(); $('name').value = n; curName = n; render(); listSaved();
   log('Loaded "' + n + '"'); window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+function loadRoutine(n) {
+  const routine = store()[n]; if (routine) applyRoutine(n, routine);
 }
 function listSaved() {
   const s = store(), names = Object.keys(s).sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
   $('plist').innerHTML = names.length ? names.map(n => {
     const r = s[n], t = secs(r.blocks), mx = Math.max(...r.blocks.map(b => b.v)), u = r.unit === 'mph' ? 'mph' : 'km/h';
-    const deleteButton = Object.prototype.hasOwnProperty.call(repoRoutines, n) ? '' : `<button type="button" class="d" data-rm="${esc(n)}" aria-label="Delete ${esc(n)}">✕</button>`;
-    return `<div class="pc ${n === curName ? 'cur' : ''}"><div class="pi"><b>${esc(n)}</b><span>${Math.round(t / 60)} min · ${r.blocks.length} blocks · up to ${mx} ${u}</span></div><button type="button" class="p" data-load="${esc(n)}">${n === curName ? 'Loaded' : 'Load'}</button>${deleteButton}</div>`;
-  }).join('') : '<p class="empty">No programs yet. Tap Import program file and choose a .json file.</p>';
-  $('cur').textContent = curName ? 'Loaded: ' + curName + ' · ' + fmt(secs(blocks)) + ' total. Press Start routine below.' : 'Nothing loaded yet. Pick a program above or edit the blocks below.';
+    return `<div class="pc ${n === curName ? 'cur' : ''}"><div class="pi"><b>${esc(n)}</b><span>${Math.round(t / 60)} min · ${r.blocks.length} blocks · up to ${mx} ${u}</span></div><button type="button" class="p" data-load="${esc(n)}">${n === curName ? 'Loaded' : 'Load'}</button><button type="button" class="d" data-rm="${esc(n)}" aria-label="Delete ${esc(n)}">✕</button></div>`;
+  }).join('') : '<p class="empty">No saved programs yet. Upload a file or select a pre-loaded routine.</p>';
+  $('cur').textContent = curName ? 'Loaded: ' + curName + ' · ' + fmt(secs(blocks)) + ' total. Press Start routine below.' : 'Nothing loaded yet. Choose a routine above or edit the blocks below.';
 }
 let rmArm = '';
 $('plist').addEventListener('click', e => {
@@ -856,6 +877,61 @@ $('save').onclick = () => {
   const s = store(); s[n] = { unit: unit(), blocks }; try { localStorage.routines = JSON.stringify(s); } catch (e) {}
   curName = n; listSaved(); log('Saved "' + n + '"');
 };
+
+let repoFolders = [];
+let currentRepoFolder = null;
+function renderRepoFolders() {
+  $('repoBack').hidden = !currentRepoFolder;
+  if (!currentRepoFolder) {
+    $('repoTitle').textContent = 'Routine library';
+    $('repoList').innerHTML = repoFolders.length ? repoFolders.map(folder =>
+      `<button type="button" class="library-item" data-folder="${esc(folder.id)}"><span class="library-icon" aria-hidden="true">📁</span><span class="library-copy"><strong>${esc(folder.id)}</strong><small>${esc(folder.label || folder.id)} · ${(folder.files || []).length} routine${(folder.files || []).length === 1 ? '' : 's'}</small></span><span class="library-arrow" aria-hidden="true">›</span></button>`
+    ).join('') : '<p class="empty">No routine folders are available yet.</p>';
+    return;
+  }
+  const folder = repoFolders.find(item => item.id === currentRepoFolder);
+  $('repoTitle').textContent = folder ? folder.id : 'Routine library';
+  const files = folder && Array.isArray(folder.files) ? folder.files : [];
+  $('repoList').innerHTML = files.length ? files.map((file, index) =>
+    `<button type="button" class="library-item" data-routine="${index}"><span class="library-icon" aria-hidden="true">📄</span><span class="library-copy"><strong>${esc(file.name)}</strong><small>${esc(file.path.split('/').pop())}</small></span><span class="library-arrow" aria-hidden="true">›</span></button>`
+  ).join('') : '<p class="empty">This folder has no routines yet.</p>';
+}
+$('browse').onclick = async () => {
+  $('repoBrowser').hidden = false;
+  currentRepoFolder = null;
+  renderRepoFolders();
+  await repoIndexPromise;
+  renderRepoFolders();
+  $('repoBrowser').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+};
+$('repoClose').onclick = () => { $('repoBrowser').hidden = true; };
+$('repoBack').onclick = () => { currentRepoFolder = null; renderRepoFolders(); };
+$('repoList').addEventListener('click', async event => {
+  const folderButton = event.target.closest('[data-folder]');
+  if (folderButton) {
+    currentRepoFolder = folderButton.dataset.folder;
+    renderRepoFolders();
+    return;
+  }
+  const routineButton = event.target.closest('[data-routine]');
+  if (!routineButton) return;
+  const folder = repoFolders.find(item => item.id === currentRepoFolder);
+  const file = folder && folder.files[Number(routineButton.dataset.routine)];
+  if (!file) return;
+  routineButton.disabled = true;
+  try {
+    const response = await fetch(file.path, { cache: 'no-store' });
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+    const data = await response.json();
+    const [routine] = Object.values(data.routines || {});
+    if (!routine || !Array.isArray(routine.blocks)) throw new Error('The file has no valid routine.');
+    applyRoutine(file.name, routine);
+    $('repoBrowser').hidden = true;
+  } catch (error) {
+    log('Could not load ' + file.name + ': ' + error.message);
+    routineButton.disabled = false;
+  }
+});
 
 $('exp').onclick = () => {
   const data = { app: 'treadmill-blocks', version: 1, unit: unit(), current: blocks, routines: store(), blocks: bstore() };
@@ -996,31 +1072,22 @@ $('stop').onclick = finish;
 try { if (localStorage.theme) applyTheme(localStorage.theme); else applyTheme('dark'); } catch (e) { applyTheme('dark'); }
 try { if (localStorage.unit) $('unit').value = localStorage.unit; } catch (e) {}
 syncUnitToggle(); listSaved(); listBlocks(); render();
-log('Loading saved programs from the repository…');
+log('Choose Upload file or Select pre-loaded routine to get started.');
 
-async function loadRepoRoutines() {
+async function loadRepoIndex() {
   try {
-    const index = await (await fetch('routines/index.json', { cache: 'no-store' })).json();
-    const routines = {};
-    for (const folder of index.folders || []) {
-      for (const file of folder.files || []) {
-        try {
-          const data = await (await fetch(file.path, { cache: 'no-store' })).json();
-          Object.assign(routines, data.routines || {});
-        } catch (e) {
-          log('Could not load ' + file.name + ': ' + e.message);
-        }
-      }
-    }
-    repoRoutines = routines;
-    listSaved();
-    log(Object.keys(routines).length ? 'Loaded ' + Object.keys(routines).length + ' saved program(s).' : 'No saved programs found.');
+    const response = await fetch('routines/index.json', { cache: 'no-store' });
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+    const index = await response.json();
+    repoFolders = (index.folders || []).filter(folder => folder && folder.id && Array.isArray(folder.files));
+    log(repoFolders.length ? 'Routine library is ready.' : 'No routine folders found in the repository.');
   } catch (e) {
-    log('Could not load repository programs: ' + e.message);
+    repoFolders = [];
+    log('Could not load the routine library: ' + e.message);
   }
 }
 
-loadRepoRoutines();
+const repoIndexPromise = loadRepoIndex();
 
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
